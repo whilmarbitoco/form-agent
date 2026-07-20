@@ -1,0 +1,9 @@
+mss>=9.0.1
+Pillow>=10.0.0
+numpy>=1.26.0
+pyautogui>=0.9.54
+paddleocr>=2.7.0.3
+paddlepaddle>=2.5.2
+openai>=1.0.0
+pyyaml>=6.0.1
+pynput>=1.7.6

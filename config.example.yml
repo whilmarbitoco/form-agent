@@ -1,0 +1,9 @@
+capture:
+  screenshot_region: [0, 0, 1920, 1080]
+read:
+  ocr_language: en
+  paddle_ocr_enabled: true
+  vlm_model: gpt-4o-mini
+controller:
+  action_delay_seconds: 0.25
+  human_move_duration: 0.35
