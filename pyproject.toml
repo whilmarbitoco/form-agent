@@ -1,0 +1,68 @@
+[project]
+name = "form-agent"
+version = "0.1.0"
+description = "Screen-reading GUI form automation agent — reads live screen content via OCR/VLM and fills forms through real OS input."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mss>=9.0.1",
+    "Pillow>=10.0.0",
+    "numpy>=1.26.0",
+    "pyautogui>=0.9.54",
+    "httpx>=0.27",
+    "openai>=1.0.0",
+    "pyyaml>=6.0.1",
+    "pynput>=1.7.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6", "mypy>=1.11"]
+paddle = ["paddleocr>=3.0,<4.0", "paddlepaddle>=3.0,<4.0", "onnxruntime>=1.16"]
+windows = ["pywin32>=306"]
+gui = ["ruamel.yaml>=0.18"]
+
+[project.scripts]
+form-agent = "form_agent.main:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+# Flat layout: ship the form_agent package and its subpackages (incl. the
+# vendored engine at form_agent/joy).
+[tool.setuptools.packages.find]
+include = ["form_agent*"]
+
+[tool.setuptools.package-data]
+"form_agent.joy" = ["py.typed", "LICENSE"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+# form_agent/joy (+ its tests) is vendored upstream code — keep it out of our lint pass.
+extend-exclude = ["form_agent/joy", "tests/joy", ".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "W", "F", "I"]
+
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true   # mss/pyautogui ship no type stubs
+exclude = ["form_agent/joy/", "\\.venv/"]
+
+# Vendored engine: skip it even when imported by our code (exclude alone only
+# stops directory recursion, not imported modules).
+[[tool.mypy.overrides]]
+module = "form_agent.joy.*"
+follow_imports = "skip"
+ignore_errors = true
+
+# The pipeline stages intentionally vary their run() signatures — the joy Stage
+# pattern, where the driver calls each stage with its own args. That is not an
+# LSP bug, so silence the override check for this module specifically.
+[[tool.mypy.overrides]]
+module = "form_agent.pipeline.stages"
+disable_error_code = ["override"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

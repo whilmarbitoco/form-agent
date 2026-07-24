@@ -29,6 +29,14 @@ uv pip install -r requirements.txt
 python -m form_agent.main --config config.example.yml --profile profile.example.json
 ```
 
+Fields that match the profile with high confidence are answered deterministically
+(no model call); only ambiguous fields spend a single cached VLM call. Useful flags:
+
+- `--region left,top,width,height` — limit capture to a screen region
+- `--no-ocr` — disable PaddleOCR and read via the VLM only
+- `--max-steps N` — stop after N scan cycles
+- `--allow-submit` — click submit once the form is complete (off by default)
+
 ## Safety
 
 - User launches browser manually. Agent does not control browser.

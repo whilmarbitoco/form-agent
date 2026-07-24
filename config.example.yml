@@ -1,9 +1,38 @@
 capture:
   screenshot_region: [0, 0, 1920, 1080]
+
+# VLM settings — any OpenAI-compatible chat/completions endpoint works here
+# (Ollama, LM Studio, OpenAI itself, etc). vlm_provider is just a label used
+# in logs; it does not change how requests are made.
+llm:
+  vlm_provider: ollama
+  vlm_endpoint: http://localhost:11434/v1
+  vlm_model: llava
+  # Prefer the FORM_AGENT_VLM_API_KEY env var over setting a key here.
+  vlm_api_key: null
+  vlm_timeout: 15
+  vlm_max_retries: 1
+  # System prompt for the agentic decision loop — the model sees the current
+  # screenshot + the full running form state every step and picks exactly one
+  # next action (scroll/answer/click_next/click_submit/skip/done). Omit this
+  # key to use the built-in default (DEFAULT_VLM_SYSTEM_PROMPT in config.py,
+  # which documents the JSON action schema in full) — only override if you
+  # need different behavior; only the {persona_profile} placeholder is filled
+  # at runtime, by literal replacement.
+  # vlm_system_prompt: |
+  #   ...
+
+# Agentic-loop safety caps — bound worst-case cost/runtime without overriding
+# what the agent decides to do. Uncomment to change the defaults.
+# max_total_steps: 200
+# max_field_attempts: 3
+
 read:
+  ocr_provider: ocr_space  # "ocr_space" (cloud) or "paddle" (local, requires pip install form-agent[paddle])
   ocr_language: en
-  paddle_ocr_enabled: true
-  vlm_model: gpt-4o-mini
+  ocr_max_image_bytes: 1000000  # compress screenshots exceeding this (~1 MB for ocr.space free tier)
+  # ocr_api_key: null  # uses free demo key; set your own for production volume
+
 controller:
   action_delay_seconds: 0.25
   human_move_duration: 0.35

@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.pyc
+.vscode
+.pytest_*
+
+**/__pycache__/**
+
+# Personal, editable copies — .example versions stay tracked as templates
+config.yml
+profile.json
+
+# Per-run captured screenshots — may contain sensitive form content
+screenshots/
+screenshot_check*.png
+*.png
+*.html
+test_*
+
+.claude/
+
+config.groq.yml
